@@ -17,12 +17,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi libssl-dev make python3 zip wget
 
-      - name: Set up Clang
+      - name: Set up Clang (Using Proton-Clang)
         run: |
-          wget https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/master/clang-r450784d.tar.gz -O clang.tar.gz
-          mkdir clang
-          tar -xzf clang.tar.gz -C clang
-          echo "$GITHUB_WORKSPACE/clang/bin" >> $GITHUB_PATH
+       git clone --depth=1 -b clang-14 https://github.com/kdrag0n/proton-clang.git clang
+       echo "$GITHUB_WORKSPACE/clang/bin" >> $GITHUB_PATH
+    
 
       - name: Build Kernel
         run: |
