@@ -19,7 +19,7 @@ jobs:
 
       - name: Set up Clang (Using Proton-Clang)
         run: |
-          git clone --depth=1 -b master https://github.com/kdrag0n/proton-clang.git clang
+          git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
           echo "$GITHUB_WORKSPACE/clang/bin" >> $GITHUB_PATH
 
       - name: Build Kernel
