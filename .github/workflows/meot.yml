@@ -15,7 +15,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi libssl-dev make python3 zip wget git
+          sudo apt-get install -y bc bison build-essential flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi libssl-dev libelf-dev libyaml-dev make python3 zip wget git
 
       - name: Set up Clang (Using Proton-Clang)
         run: |
@@ -24,23 +24,32 @@ jobs:
 
       - name: Build Kernel
         run: |
-          export ARCH=arm64
-          export SUBARCH=arm64
-          export CROSS_COMPILE=aarch64-linux-gnu-
-          export CC=clang
-          export CLANG_TRIPLE=aarch64-linux-gnu-
-          export CROSS_COMPILE_ARM32=arm-linux-gnueabi-
-          
-          make O=out ARCH=arm64 vendor/whyred-perf_defconfig
-          
-          make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- KCFLAGS="-Wno-error"
+          export ARCH=arm64 SUBARCH=arm64
+          FLAGS="O=out CC=clang HOSTCC=clang HOSTCXX=clang++ HOSTLD=ld.lld HOSTLDFLAGS=-fuse-ld=lld CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- KCFLAGS=-Wno-unknown-warning-option"
+
+          make $FLAGS whyred-perf_defconfig
+          make -j$(nproc --all) $FLAGS
 
       - name: Package to AnyKernel3
         run: |
-          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git -b master AnyKernel3
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           cd AnyKernel3
-          zip -r9 ../Kernel-Whyred-4.19-$(date +%Y%m%d).zip *
+          cat > anykernel.sh << 'EOF'
+          properties() { '
+          kernel.string=Whyred 4.19
+          do.devicecheck=1
+          do.cleanup=1
+          device.name1=whyred
+          '; }
+          BLOCK=/dev/block/bootdevice/by-name/boot;
+          IS_SLOT_DEVICE=0;
+          RAMDISK_COMPRESSION=auto;
+          . tools/ak3-core.sh;
+          dump_boot;
+          write_boot;
+          EOF
+          zip -r9 ../Kernel-Whyred-4.19-$(date +%Y%m%d).zip . -x ".git*"
 
       - name: Upload Kernel Zip
         uses: actions/upload-artifact@v4
