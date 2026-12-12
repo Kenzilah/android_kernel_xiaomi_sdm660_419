@@ -22,6 +22,10 @@ jobs:
           git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
           echo "$GITHUB_WORKSPACE/clang/bin" >> $GITHUB_PATH
 
+      - name: Fix module.c
+        run: |
+          sed -i 's/\bmodule_assert_mutex();/lockdep_assert_held(\&module_mutex);/' kernel/module.c
+
       - name: Build Kernel
         run: |
           export ARCH=arm64 SUBARCH=arm64
