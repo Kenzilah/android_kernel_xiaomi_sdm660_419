@@ -25,7 +25,7 @@ jobs:
       - name: Build Kernel
         run: |
           export ARCH=arm64 SUBARCH=arm64
-          FLAGS="O=out CC=clang HOSTCC=clang HOSTCXX=clang++ HOSTLD=ld.lld HOSTLDFLAGS=-fuse-ld=lld CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- KCFLAGS=-Wno-unknown-warning-option"
+          FLAGS="O=out CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip HOSTCC=clang HOSTCXX=clang++ HOSTLD=ld.lld HOSTLDFLAGS=-fuse-ld=lld CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- KCFLAGS=-Wno-unknown-warning-option"
 
           make $FLAGS vendor/whyred-perf_defconfig
           make -j$(nproc --all) $FLAGS
