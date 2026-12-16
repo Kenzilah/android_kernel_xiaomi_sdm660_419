@@ -12,6 +12,13 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Add SukiSU Nova
+        run: |
+          git clone -b builtin-new https://github.com/SukiSU-Nova/SukiSU-Nova KernelSU
+          ln -s ../KernelSU/kernel drivers/kernelsu
+          echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+
       - name: Install Dependencies
         run: |
           sudo apt-get update
