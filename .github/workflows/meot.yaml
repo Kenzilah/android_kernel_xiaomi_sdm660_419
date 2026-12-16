@@ -1,4 +1,4 @@
-name: Build Kernel Whyred 4.19
+name: merah
 
 on:
   workflow_dispatch:
